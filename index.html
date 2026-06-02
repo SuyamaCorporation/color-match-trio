@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カラーマッチ3 — アプリ工場 #250</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; }
+  .fade-in { animation: fadeIn 0.4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  button:focus-visible, input:focus-visible { outline: 3px solid #14b8a6; outline-offset: 2px; }
+  .swatch {
+    height: 120px;
+    border-radius: 1rem;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    transition: background-color 0.15s ease;
+  }
+  input[type=range] { accent-color: #14b8a6; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50 min-h-screen">
+
+<header class="bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 text-white shadow-lg">
+  <div class="max-w-5xl mx-auto px-6 py-8">
+    <div class="inline-block bg-white/20 backdrop-blur rounded-full px-4 py-1 text-sm font-semibold mb-3">アプリ工場 #250</div>
+    <h1 class="text-3xl md:text-4xl font-bold mb-2">🎨 カラーマッチ3</h1>
+    <p class="text-white/90">HSLスライダで、目標カラーにどれだけ近づけるか挑戦！</p>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-8 space-y-6">
+
+  <!-- Status -->
+  <section class="bg-white rounded-2xl shadow-lg p-6 fade-in">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+      <div class="bg-teal-50 rounded-lg p-3 text-center">
+        <div class="text-xs text-teal-700 font-semibold mb-1">📋 セット</div>
+        <div class="text-2xl font-bold text-teal-900"><span id="q-num">1</span>/5</div>
+      </div>
+      <div class="bg-cyan-50 rounded-lg p-3 text-center">
+        <div class="text-xs text-cyan-700 font-semibold mb-1">⭐ 合計</div>
+        <div id="total" class="text-2xl font-bold text-cyan-900">0</div>
+      </div>
+      <div class="bg-blue-50 rounded-lg p-3 text-center">
+        <div class="text-xs text-blue-700 font-semibold mb-1">🎯 直近</div>
+        <div id="last-score" class="text-2xl font-bold text-blue-900">—</div>
+      </div>
+      <div class="bg-purple-50 rounded-lg p-3 text-center">
+        <div class="text-xs text-purple-700 font-semibold mb-1">🏆 ハイスコア</div>
+        <div id="hs-val" class="text-2xl font-bold text-purple-900">0</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <label for="diff-select" class="text-sm font-semibold text-gray-700">難易度:</label>
+      <select id="diff-select" class="px-3 py-2 border border-gray-300 rounded-lg" aria-label="難易度を選択">
+        <option value="easy">簡単（Hのみ可変）</option>
+        <option value="normal" selected>普通（HS可変）</option>
+        <option value="hard">難（HSL可変）</option>
+      </select>
+      <button id="restart-btn" class="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white font-semibold transition ml-auto" aria-label="最初からやり直す">🔄 リスタート</button>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section class="bg-white rounded-2xl shadow-lg p-6 fade-in" aria-labelledby="game-label">
+    <h2 id="game-label" class="text-lg font-bold text-gray-800 mb-4">🎯 ターゲット色に近づけよう</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+      <div>
+        <div class="text-sm text-gray-500 mb-2 text-center">ターゲット</div>
+        <div id="target-swatch" class="swatch" aria-label="目標の色"></div>
+        <div id="target-hsl" class="text-center font-mono text-xs text-gray-500 mt-2">—</div>
+      </div>
+      <div>
+        <div class="text-sm text-gray-500 mb-2 text-center">あなたの色</div>
+        <div id="your-swatch" class="swatch" aria-label="現在の色"></div>
+        <div id="your-hsl" class="text-center font-mono text-xs text-gray-500 mt-2">—</div>
+      </div>
+    </div>
+
+    <div class="space-y-3 mb-5">
+      <div>
+        <label for="h-slider" class="text-sm font-semibold text-gray-700 flex justify-between"><span>H（色相）</span><span id="h-val" class="font-mono">0</span></label>
+        <input id="h-slider" type="range" min="0" max="360" value="180" class="w-full" aria-label="色相">
+      </div>
+      <div>
+        <label for="s-slider" class="text-sm font-semibold text-gray-700 flex justify-between"><span>S（彩度）</span><span id="s-val" class="font-mono">50</span></label>
+        <input id="s-slider" type="range" min="0" max="100" value="50" class="w-full" aria-label="彩度">
+      </div>
+      <div>
+        <label for="l-slider" class="text-sm font-semibold text-gray-700 flex justify-between"><span>L（明度）</span><span id="l-val" class="font-mono">50</span></label>
+        <input id="l-slider" type="range" min="0" max="100" value="50" class="w-full" aria-label="明度">
+      </div>
+    </div>
+
+    <button id="submit-btn" class="w-full px-5 py-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg transition" aria-label="この色で決定">✅ 決定して採点</button>
+  </section>
+
+  <!-- Result modal-ish -->
+  <section id="round-result" class="bg-white rounded-2xl shadow-lg p-6 fade-in hidden" aria-labelledby="round-label" aria-live="polite">
+    <h2 id="round-label" class="text-lg font-bold text-gray-800 mb-3">🎉 採点結果</h2>
+    <p class="mb-3">スコア: <span id="round-score" class="text-3xl font-bold text-teal-600">0</span> / 100</p>
+    <p id="round-feedback" class="text-gray-700 mb-4">—</p>
+    <button id="next-btn" class="px-5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white font-semibold transition" aria-label="次の問題へ">▶ 次へ</button>
+  </section>
+
+  <!-- Final -->
+  <section id="final-result" class="bg-white rounded-2xl shadow-lg p-6 fade-in hidden" aria-labelledby="final-label" aria-live="polite">
+    <h2 id="final-label" class="text-lg font-bold text-gray-800 mb-3">🏁 5問終了</h2>
+    <p class="text-3xl font-bold text-teal-700 mb-2">合計 <span id="final-score">0</span> / 500</p>
+    <p id="final-feedback" class="text-gray-700 mb-4">—</p>
+    <button id="play-again-btn" class="px-5 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white font-semibold transition" aria-label="もう一度遊ぶ">🔄 もう一度</button>
+  </section>
+
+  <footer class="text-center text-xs text-gray-500 pt-4 pb-8">
+    娯楽用途のアプリです / データはお使いの端末（localStorage）に保存されます
+  </footer>
+</main>
+
+<script>
+const STORAGE_KEY = 'app-factory-color-match-trio-v1';
+const TOTAL_ROUNDS = 5;
+
+let state = load();
+let target = null;
+let roundIdx = 0;
+let totalScore = 0;
+let diff = "normal";
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { hs: 0 }; }
+  catch(e) { return { hs: 0 }; }
+}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function randTarget() {
+  return {
+    h: Math.floor(Math.random() * 360),
+    s: 30 + Math.floor(Math.random() * 60),
+    l: 30 + Math.floor(Math.random() * 50),
+  };
+}
+
+function hslStr({h,s,l}) { return `hsl(${h}, ${s}%, ${l}%)`; }
+function fmt({h,s,l}) { return `H:${h} S:${s} L:${l}`; }
+
+function distance(a, b) {
+  // hue circular distance
+  let dh = Math.abs(a.h - b.h);
+  if (dh > 180) dh = 360 - dh;
+  const ds = a.s - b.s;
+  const dl = a.l - b.l;
+  // weighted euclidean (hue normalized to 0-100 scale)
+  const dhN = (dh / 180) * 100;
+  return Math.sqrt(dhN*dhN + ds*ds + dl*dl);
+}
+
+function scoreFor(dist) {
+  // 0 -> 100, ~120 -> 0
+  const score = Math.round(Math.max(0, 100 - dist * 0.85));
+  return Math.min(100, score);
+}
+
+function feedback(score) {
+  if (score >= 95) return "🌟 神業！ほぼ完璧。";
+  if (score >= 80) return "👏 すごい。色感覚冴えてます。";
+  if (score >= 60) return "👍 いい線です。";
+  if (score >= 40) return "🙂 まあまあ。次にリベンジ！";
+  return "💪 ドンマイ。次は近づける！";
+}
+
+function applyDifficulty() {
+  diff = document.getElementById("diff-select").value;
+  const sEl = document.getElementById("s-slider");
+  const lEl = document.getElementById("l-slider");
+  if (diff === "easy") {
+    sEl.value = target.s; lEl.value = target.l;
+    sEl.disabled = true; lEl.disabled = true;
+    sEl.parentElement.classList.add("opacity-40");
+    lEl.parentElement.classList.add("opacity-40");
+  } else if (diff === "normal") {
+    sEl.disabled = false; lEl.disabled = true;
+    lEl.value = target.l;
+    sEl.parentElement.classList.remove("opacity-40");
+    lEl.parentElement.classList.add("opacity-40");
+  } else {
+    sEl.disabled = false; lEl.disabled = false;
+    sEl.parentElement.classList.remove("opacity-40");
+    lEl.parentElement.classList.remove("opacity-40");
+  }
+  updateYour();
+}
+
+function startRound() {
+  document.getElementById("round-result").classList.add("hidden");
+  document.getElementById("final-result").classList.add("hidden");
+  target = randTarget();
+  document.getElementById("target-swatch").style.backgroundColor = hslStr(target);
+  document.getElementById("target-hsl").textContent = fmt(target);
+  // randomize starting
+  document.getElementById("h-slider").value = Math.floor(Math.random() * 360);
+  document.getElementById("s-slider").value = 50;
+  document.getElementById("l-slider").value = 50;
+  applyDifficulty();
+  document.getElementById("q-num").textContent = roundIdx + 1;
+}
+
+function updateYour() {
+  const h = +document.getElementById("h-slider").value;
+  const s = +document.getElementById("s-slider").value;
+  const l = +document.getElementById("l-slider").value;
+  document.getElementById("h-val").textContent = h;
+  document.getElementById("s-val").textContent = s;
+  document.getElementById("l-val").textContent = l;
+  const your = {h,s,l};
+  document.getElementById("your-swatch").style.backgroundColor = hslStr(your);
+  document.getElementById("your-hsl").textContent = fmt(your);
+}
+
+["h-slider","s-slider","l-slider"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateYour);
+});
+
+document.getElementById("diff-select").addEventListener("change", () => {
+  applyDifficulty();
+});
+
+document.getElementById("submit-btn").onclick = () => {
+  const your = {
+    h: +document.getElementById("h-slider").value,
+    s: +document.getElementById("s-slider").value,
+    l: +document.getElementById("l-slider").value,
+  };
+  const d = distance(target, your);
+  const sc = scoreFor(d);
+  totalScore += sc;
+  document.getElementById("round-score").textContent = sc;
+  document.getElementById("round-feedback").textContent = feedback(sc) + ` (誤差: ${d.toFixed(1)})`;
+  document.getElementById("round-result").classList.remove("hidden");
+  document.getElementById("last-score").textContent = sc;
+  document.getElementById("total").textContent = totalScore;
+};
+
+document.getElementById("next-btn").onclick = () => {
+  roundIdx += 1;
+  if (roundIdx >= TOTAL_ROUNDS) {
+    showFinal();
+  } else {
+    startRound();
+  }
+};
+
+function showFinal() {
+  document.getElementById("round-result").classList.add("hidden");
+  document.getElementById("final-result").classList.remove("hidden");
+  document.getElementById("final-score").textContent = totalScore;
+  let fb;
+  if (totalScore >= 450) fb = "🌟 マスタークラス。色彩感覚に脱帽です。";
+  else if (totalScore >= 350) fb = "🏆 上級者！素晴らしい色感覚。";
+  else if (totalScore >= 250) fb = "👍 中級者。練習でさらに伸びます。";
+  else fb = "💪 まずは慣れから。再挑戦どうぞ！";
+  document.getElementById("final-feedback").textContent = fb;
+  if (totalScore > (state.hs || 0)) {
+    state.hs = totalScore;
+    save();
+    document.getElementById("final-feedback").textContent += " 🎉 ハイスコア更新！";
+  }
+  renderHS();
+}
+
+function renderHS() {
+  document.getElementById("hs-val").textContent = state.hs || 0;
+}
+
+function restart() {
+  roundIdx = 0;
+  totalScore = 0;
+  document.getElementById("total").textContent = 0;
+  document.getElementById("last-score").textContent = "—";
+  startRound();
+}
+
+document.getElementById("restart-btn").onclick = restart;
+document.getElementById("play-again-btn").onclick = restart;
+
+renderHS();
+startRound();
+</script>
+</body>
+</html>
